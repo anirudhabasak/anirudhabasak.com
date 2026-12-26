@@ -13,4 +13,4 @@
 - The owner edits in a private "Blog editor" artifact on claude.ai (slug a31244e6-e48d-4bbb-95d5-3032ddb95e24). Its database holds one document per file at `pages/<slug>` (`front`, `body`). When asked to publish edits: read those documents, write them to `posts/`, download any `asset:<id>` pictures into `posts/images/` as .webp and fix their paths, build, then preview or push as asked. Edits made to `posts/` here must be written back there too, after checking for newer edits.
 - Use first names only for people in posts; the LinkedIn link carries the rest.
 - Text after a / in the editor is the owner's instruction to you, not part of the post. Act on it and remove it.
-- Make a share picture (1200 × 630 PNG in `site/share/`) for each new post, in the style of the existing ones.
+- Make a share picture (1200 × 630 PNG or JPG in `site/share/`) for each new post, in the style of the existing ones.

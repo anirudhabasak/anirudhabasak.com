@@ -19,7 +19,7 @@ Write here.
 - **`draft: true`** keeps a post off the site. If this repository is public, people can still read the draft here.
 - **`page: true`** makes a standing page like `/travel` or `/uses`: no date, and not listed on the home page.
 - **`links:`** followed by indented `Name: address` lines lists links under the title.
-- **`share: share/2026.png`** is the 1200 × 630 picture shown when the post is shared, kept in `site/share/`. Without it, the home page's picture is used.
+- **`share: share/2026.jpg`** is the 1200 × 630 picture shown when the post is shared, kept in `site/share/`. Without it, the home page's picture is used.
 - **`order: 2`** breaks a tie between posts from the same day. Higher comes first.
 
 | To get | Write |
