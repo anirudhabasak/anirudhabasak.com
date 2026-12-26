@@ -45,6 +45,13 @@ Put the picture in `posts/images/`, then:
 
 Numbers are percentages, across then down, of the whole figure including any `room`. `note` is where the words sit, then where the arrow points; leave out the arrow part for words alone. `room` adds blank space on a side to write in.
 
+### Photos side by side
+
+    ```photos
+    images/a.webp | the caption | what the photo shows
+    images/b.webp | the caption | what the photo shows
+    ```
+
 ## Commands
 
     npm install

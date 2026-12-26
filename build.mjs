@@ -31,6 +31,18 @@ let glossary = {}
 let root = ''
 let defs = 0
 
+// Width and height let the page hold a space for each picture before it loads.
+function picture(src, alt) {
+  let size = ''
+  if (/^images\//.test(src)) {
+    if (!fs.existsSync(`posts/${src}`)) throw new Error(`There's no picture at posts/${src}.`)
+    const b = fs.readFileSync(`posts/${src}`)
+    if (b.toString('latin1', 12, 16) === 'VP8 ') size = ` width="${b.readUInt16LE(26) & 0x3fff}" height="${b.readUInt16LE(28) & 0x3fff}"`
+    else if (b.toString('latin1', 1, 4) === 'PNG') size = ` width="${b.readUInt32BE(16)}" height="${b.readUInt32BE(20)}"`
+  }
+  return `<img src="${esc(asset(src))}" alt="${esc(alt)}"${size} loading="lazy">`
+}
+
 const asset = src => (/^images\//.test(src) ? root + src : src)
 
 // Straight quotes to curly ones. Code is left alone.
@@ -75,10 +87,10 @@ const md = new Marked({
       return `<a href="${esc(href)}">${label}</a>`
     },
     image({ href, text, title }) {
-      const img = `<img src="${esc(asset(href))}" alt="${esc(text)}">`
+      const img = picture(href, text)
       return title ? `${img}<span class="caption">${esc(title)}</span>` : img
     },
-    code({ text, lang }) { return lang === 'annotate' ? annotate(text) : false },
+    code({ text, lang }) { return lang === 'annotate' ? annotate(text) : lang === 'photos' ? photos(text) : false },
   },
 })
 
@@ -109,7 +121,17 @@ function annotate(text) {
     } else throw bad()
   }
   if (!src) throw new Error('An annotate block needs an "image:" line.')
-  return `<figure class="annotated" style="${pad}"><img src="${esc(asset(src))}" alt="${esc(alt)}">${notes}</figure>\n`
+  return `<figure class="annotated" style="${pad}">${picture(src, alt)}${notes}</figure>\n`
+}
+
+// Pictures side by side, one per line: file | handwritten caption | description
+function photos(text) {
+  const cells = text.split('\n').filter(l => l.trim()).map(line => {
+    const [src, words, alt] = line.split('|').map(s => s.trim())
+    if (!alt) throw new Error(`Each photos line needs three parts, "file | caption | description": "${line}"`)
+    return `<div>${picture(src, alt)}<span class="hand">${esc(curl(words))}</span></div>`
+  })
+  return `<figure class="photos">${cells.join('')}</figure>\n`
 }
 
 // ---------- Posts ----------
