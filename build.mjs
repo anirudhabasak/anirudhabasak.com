@@ -14,7 +14,12 @@ const SITE = {
   name: 'Anirudha Basak',
   url: 'https://anirudhabasak.com',
   tagline: 'Thinking out loud.',
-  bio: "I'm building [Fuzz](https://askfuzz.ai) (08/25 – now), financial AI for India. Before that, I was a [[platform PM]] at [Dhan](https://dhan.co) (04/21 – 08/25). I also used to write [Bank On Basak](https://www.bankonbasak.com).",
+  // Each line: what, then when (or any short note)
+  bio: [
+    ['Building [Fuzz](https://askfuzz.ai), financial AI for India', 'Aug 2025 – now'],
+    ['Was a [[platform PM]] at [Dhan](https://dhan.co)', 'Apr 2021 – Aug 2025'],
+    ['Used to write [Bank On Basak](https://www.bankonbasak.com)', '4,000+ subscribers'],
+  ],
   socials: [['X', 'https://x.com/bankonbasak'], ['LinkedIn', 'https://www.linkedin.com/in/anirudhabasak/']],
   email: [['Work', 'anirudha@askfuzz.ai'], ['Personal', 'anirudha@bankonbasak.com']],
 }
@@ -200,7 +205,7 @@ function page({ title, description, at, url, body, type = 'website' }) {
 <link rel="canonical" href="${SITE.url}${url}">
 <link rel="icon" href="${at}favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="${esc(SITE.name)}" href="${at}feed.xml">
-<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
+<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.mode=t}catch{}</script>
 <link rel="stylesheet" href="${at}blog.css">
 <script src="${at}blog.js" defer></script>
 </head>
@@ -262,7 +267,9 @@ ${footer('../')}`,
 <header>
 <h1>${esc(SITE.name)}</h1>
 <p class="tagline">${esc(SITE.tagline)}</p>
-<div class="intro">${md.parse(SITE.bio)}</div>
+<ul class="bio">
+${SITE.bio.map(([what, when]) => `<li><span>${md.parseInline(what)}</span><small>${esc(when)}</small></li>`).join('\n')}
+</ul>
 </header>
 ${items.length ? `<ul class="posts">\n${items.join('\n')}\n</ul>` : ''}
 </main>

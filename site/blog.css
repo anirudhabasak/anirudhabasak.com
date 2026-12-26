@@ -19,8 +19,8 @@
   --hand: 'Shantell Sans', 'Comic Sans MS', cursive;
 }
 
-:root[data-theme=light] { color-scheme: light }
-:root[data-theme=dark] { color-scheme: dark }
+:root[data-mode=light] { color-scheme: light !important }
+:root[data-mode=dark] { color-scheme: dark !important }
 
 @view-transition { navigation: auto }
 
@@ -48,6 +48,10 @@ footer { display: flex; align-items: center; margin-block: auto 28px; padding-to
 .home > header { padding-block: clamp(40px, 11vh, 110px) 64px }
 .home h1 { font-size: clamp(34px, 6.4vw, 46px); line-height: 1.05; letter-spacing: -.03em; margin: 0 }
 .tagline { margin: 12px 0 0; font-size: clamp(19px, 3vw, 22px); line-height: 1.4; color: var(--quiet) }
+.bio { list-style: none; margin: 36px 0 0; padding: 0 }
+.bio li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 24px; padding-block: 11px; border-top: 1px solid light-dark(#ebe9e4, #2b2928) }
+.bio li:last-child { border-bottom: 1px solid light-dark(#ebe9e4, #2b2928) }
+.bio small { font-size: 14px; color: var(--quiet); font-variant-numeric: tabular-nums }
 .intro p { margin: 28px 0 0; text-wrap: pretty }
 .socials { list-style: none; margin: 0 0 0 -13px; padding: 0; display: flex }
 .socials a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--quiet); transition: color .15s }
@@ -99,11 +103,11 @@ mark a { color: inherit }
 .theme:hover { color: var(--ink) }
 .theme svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
 .sun { display: none }
-:root[data-theme=dark] .sun { display: inline }
-:root[data-theme=dark] .moon { display: none }
+:root[data-mode=dark] .sun { display: inline }
+:root[data-mode=dark] .moon { display: none }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) .sun { display: inline }
-  :root:not([data-theme=light]) .moon { display: none }
+  :root:not([data-mode=light]) .sun { display: inline }
+  :root:not([data-mode=light]) .moon { display: none }
 }
 
 /* Email */

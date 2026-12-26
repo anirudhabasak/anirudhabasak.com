@@ -81,9 +81,9 @@
 for (const button of document.querySelectorAll('.theme')) {
   button.addEventListener('click', () => {
     const root = document.documentElement
-    const now = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-    root.dataset.theme = now === 'dark' ? 'light' : 'dark'
-    try { localStorage.setItem('theme', root.dataset.theme) } catch {}
+    const now = root.dataset.mode || (getComputedStyle(root).colorScheme.replace('light dark', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+    root.dataset.mode = now === 'dark' ? 'light' : 'dark'
+    try { localStorage.setItem('theme', root.dataset.mode) } catch {}
   })
 }
 
