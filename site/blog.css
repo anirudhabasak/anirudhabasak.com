@@ -35,7 +35,12 @@ a:hover { text-decoration-color: currentColor }
 :focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; border-radius: 3px }
 
 .top { padding-top: 24px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; min-height: 68px }
+.top { flex-wrap: wrap }
 .top a { text-decoration: none; display: inline-block; padding-block: 8px }
+.top nav { display: flex; gap: 20px; margin-right: 24px }
+.top > a + nav { margin-left: auto }
+.top nav a { color: var(--quiet) }
+.top nav a:hover { color: var(--ink) }
 .top a:hover { text-decoration: underline }
 body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column }
 footer { display: flex; align-items: center; margin-block: auto 28px; padding-top: 72px }
@@ -99,7 +104,7 @@ mark { background: var(--mark); color: var(--mark-ink); padding: .05em .18em; bo
 mark a { color: inherit }
 
 /* Light and dark. The button shows where a click takes you. */
-.theme { margin: 0 -12px 0 auto; width: 44px; height: 44px; display: grid; place-items: center; color: var(--quiet) }
+.theme { margin: 0 -12px 0 0; width: 44px; height: 44px; display: grid; place-items: center; color: var(--quiet) }
 .theme:hover { color: var(--ink) }
 .theme svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
 .sun { display: none }
@@ -167,6 +172,28 @@ del { color: var(--quiet) }
 .photos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; margin: 2.4em 0 }
 .photos img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover }
 .hand { display: block; margin-top: 10px; text-align: center; color: var(--pen); rotate: -1deg; font: 500 clamp(14px, 2.6vw, 18px)/1.25 var(--hand) }
+
+/* What I use: the pictures do the talking */
+.prose .things { list-style: none; margin: 0 0 2em; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px }
+.things li { margin: 0 }
+.things a { display: block; text-decoration: none }
+.tile { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background: light-dark(#f1f0ee, #242221) }
+.tile img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; transition: scale .6s cubic-bezier(.2, .7, .2, 1) }
+@media (hover: hover) { li:hover > .tile img, a:hover > .tile img { scale: 1.04 } }
+.things b { display: block; margin-top: 12px; font-weight: 500; line-height: 1.4; color: var(--ink) }
+.things small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--quiet) }
+
+/* Travel, by year */
+.trips section { display: grid; grid-template-columns: 96px minmax(0, 1fr); border-top: 1px solid light-dark(#ebe9e4, #2b2928); padding-block: 14px }
+.prose .trips h2 { margin: 0; font-size: 16.5px; line-height: 1.7; font-weight: 400; letter-spacing: 0; color: var(--quiet); font-variant-numeric: tabular-nums }
+.prose .trips ul { list-style: none; margin: 0; padding: 0 }
+.prose .trips li { margin: 0; padding-block: 3px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 20px; color: var(--ink) }
+.trips small { font-size: 14px; color: var(--quiet) }
+@media (max-width: 480px) { .trips section { grid-template-columns: 64px minmax(0, 1fr) } }
+
+/* A short clip */
+.clip { width: min(100%, 420px); margin: 2.4em auto }
+.clip video { display: block; width: 100%; height: auto; border-radius: 8px; background: #000 }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none }

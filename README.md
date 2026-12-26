@@ -52,6 +52,22 @@ Numbers are percentages, across then down, of the whole figure including any `ro
     images/b.webp | the caption | what the photo shows
     ```
 
+### Other blocks
+
+    ```video
+    images/clip.mp4 | the caption | what happens in it
+    ```
+
+    ```things
+    images/uses-x.webp | Name | what it's for | https://optional-link
+    ```
+
+    ```trips
+    2026 | Japan | November
+    ```
+
+A clip needs a still with the same name ending in `.webp`. The links at the top of every page are `pages` in `build.mjs`.
+
 ## Commands
 
     npm install

@@ -20,6 +20,7 @@ const SITE = {
     ['Was a [[platform PM]] at [Dhan](https://dhan.co)', 'Apr 2021 – Aug 2025'],
     ['Used to write [Bank On Basak](https://www.bankonbasak.com)', '4,000+ subscribers'],
   ],
+  pages: [['Travel', 'travel'], ['What I use', 'uses']],
   socials: [['X', 'https://x.com/bankonbasak'], ['LinkedIn', 'https://www.linkedin.com/in/anirudhabasak/']],
   email: [['Work', 'anirudha@askfuzz.ai'], ['Personal', 'anirudha@bankonbasak.com']],
 }
@@ -95,7 +96,7 @@ const md = new Marked({
       const img = picture(href, text)
       return title ? `${img}<span class="caption">${esc(title)}</span>` : img
     },
-    code({ text, lang }) { return lang === 'annotate' ? annotate(text) : lang === 'photos' ? photos(text) : false },
+    code({ text, lang }) { return (blocks[lang] ?? (() => false))(text) },
   },
 })
 
@@ -139,6 +140,39 @@ function photos(text) {
   return `<figure class="photos">${cells.join('')}</figure>\n`
 }
 
+// One thing per tile: file | name | where or what it's for | optional link
+function things(text) {
+  const tiles = text.split('\n').filter(l => l.trim()).map(line => {
+    const [src, name, note, url] = line.split('|').map(s => s.trim())
+    if (!note) throw new Error(`Each things line needs "file | name | note": "${line}"`)
+    const inner = `<span class="tile">${picture(src, '')}</span><b>${esc(curl(name))}</b><small>${esc(curl(note))}</small>`
+    return `<li>${url ? `<a href="${esc(url)}">${inner}</a>` : inner}</li>`
+  })
+  return `<ul class="things">${tiles.join('')}</ul>\n`
+}
+
+// One trip per line, newest first: year | place | optional note
+function trips(text) {
+  const years = new Map()
+  for (const line of text.split('\n').filter(l => l.trim())) {
+    const [year, place, note = ''] = line.split('|').map(s => s.trim())
+    if (!place) throw new Error(`Each trips line needs "year | place": "${line}"`)
+    years.set(year, [...(years.get(year) || []), `<li><span>${esc(curl(place))}</span><small>${esc(curl(note))}</small></li>`])
+  }
+  return `<div class="trips">${[...years].map(([year, rows]) => `<section><h2>${esc(year)}</h2><ul>${rows.join('')}</ul></section>`).join('')}</div>\n`
+}
+
+// A short clip: file | handwritten caption | description. The still has the same name, ending in .webp.
+function video(text) {
+  const [src, words, alt] = text.split('|').map(s => s.trim())
+  if (!alt) throw new Error('A video block needs "file | caption | description".')
+  const still = src.replace(/\.mp4$/, '.webp')
+  const [, w, h] = /width="(\d+)" height="(\d+)"/.exec(picture(still, '')) || []
+  return `<figure class="clip"><video src="${esc(asset(src))}" poster="${esc(asset(still))}" width="${w}" height="${h}" aria-label="${esc(alt)}" muted loop playsinline controls preload="none"></video><span class="hand">${esc(curl(words))}</span></figure>\n`
+}
+
+const blocks = { annotate, photos, things, trips, video }
+
 // ---------- Posts ----------
 
 function readPost(file) {
@@ -161,6 +195,8 @@ function readPost(file) {
 }
 
 const themeButton = `<button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>`
+
+const nav = at => `<nav>${SITE.pages.map(([label, slug]) => `<a href="${at}${slug}/">${esc(label)}</a>`).join('')}</nav>`
 
 const icons = {
   X: '<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>',
@@ -236,7 +272,7 @@ function build() {
 
     files[`${p.slug}/index.html`] = page({
       title: `${p.title || short} · ${SITE.name}`, description: p.summary, at: '../', url: `/${p.slug}/`, type: 'article',
-      body: `<header class="top"><a href="../">${esc(SITE.name)}</a>${themeButton}</header>
+      body: `<header class="top"><a href="../">${esc(SITE.name)}</a>${nav('../')}${themeButton}</header>
 <main>
 <article>
 ${p.title ? `<h1 style="view-transition-name:${p.slug}-title">${esc(p.title)}</h1>` : ''}
@@ -262,7 +298,7 @@ ${footer('../')}`,
 
   files['index.html'] = page({
     title: SITE.name, description: SITE.tagline, at: '', url: '/',
-    body: `<header class="top">${themeButton}</header>
+    body: `<header class="top">${nav('')}${themeButton}</header>
 <main class="home">
 <header>
 <h1>${esc(SITE.name)}</h1>
@@ -277,7 +313,7 @@ ${footer('')}`,
   })
   files['404.html'] = page({
     title: `Not found · ${SITE.name}`, description: 'Page not found.', at: '/', url: '/404.html',
-    body: `<header class="top"><a href="/">${esc(SITE.name)}</a>${themeButton}</header><main class="home"><header><h1>Nothing here</h1><div class="intro"><p>That page doesn’t exist, or it moved. <a href="/">See all posts</a>.</p></div></header></main>
+    body: `<header class="top"><a href="/">${esc(SITE.name)}</a>${nav('/')}${themeButton}</header><main class="home"><header><h1>Nothing here</h1><div class="intro"><p>That page doesn’t exist, or it moved. <a href="/">See all posts</a>.</p></div></header></main>
 ${footer('/')}`,
   })
   files['feed.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(SITE.name)}</title><link>${SITE.url}/</link><description>${esc(SITE.tagline)}</description>${feed.join('')}</channel></rss>\n`
@@ -315,7 +351,7 @@ function serve() {
   attempt()
   let timer
   for (const dir of ['posts', 'site']) fs.watch(dir, { recursive: true }, () => { clearTimeout(timer); timer = setTimeout(attempt, 100) })
-  const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' }
+  const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.mp4': 'video/mp4' }
   const base = path.resolve('dist')
   http.createServer((req, res) => {
     let file

@@ -98,6 +98,14 @@ for (const link of document.querySelectorAll('[data-dialog]')) {
   })
 }
 
+// Clips play silently while on screen. The controls can add sound.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const onScreen = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) isIntersecting ? target.play().catch(() => {}) : target.pause()
+  }, { threshold: .4 })
+  document.querySelectorAll('.clip video').forEach(v => onScreen.observe(v))
+}
+
 // The watch keeps Indian time and beats six times a second, like the real one.
 for (const watch of document.querySelectorAll('.watch')) {
   const part = name => watch.querySelector(`.${name} img`)
