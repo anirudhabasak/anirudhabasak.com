@@ -17,6 +17,7 @@ Write here.
 
 - **Leave out `title`** for a quick thought. It appears in full on the home page.
 - **`draft: true`** keeps a post off the site. If this repository is public, people can still read the draft here.
+- **`page: true`** makes a standing page like `/travel` or `/uses`: no date, and not listed on the home page.
 - **`links:`** followed by indented `Name: address` lines lists links under the title.
 - **`order: 2`** breaks a tie between posts from the same day. Higher comes first.
 
@@ -26,6 +27,8 @@ Write here.
 | Jargon with a hover meaning | `[[churn\|Customers who leave in a period.]]` |
 | Jargon you use often | `[[churn]]`, once it's in `posts/glossary.json` |
 | A link with its URL showing | paste the bare `https://…` |
+| Link to a page on this site | `[Vietnam](/travel)` |
+| Strikethrough | `~~friend~~ acquaintance` |
 | Picture with a caption | `![what it shows](images/x.jpg "the caption")` |
 
 ### Writing on a picture

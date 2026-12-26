@@ -70,6 +70,8 @@ const md = new Marked({
   renderer: {
     link({ href, text, tokens }) {
       const label = text === href ? esc(bareUrl(href)) : this.parser.parseInline(tokens)
+      // A link that starts with / stays on this site, and looks different.
+      if (href.startsWith('/')) return `<a class="inside" href="${esc(root + href.slice(1).replace(/\/?$/, '/'))}">${label}</a>`
       return `<a href="${esc(href)}">${label}</a>`
     },
     image({ href, text, title }) {
@@ -124,7 +126,8 @@ function readPost(file) {
     else if (kv[2] !== 'links') post[kv[2].trim()] = kv[3].trim().replace(/^"(.*)"$/, '$1')
   }
   if (!/^[a-z0-9-]+$/.test(post.slug)) throw new Error(`posts/${file}: use only a-z, 0-9 and - in the file name, since it becomes the URL.`)
-  if (!/^\d{4}-\d\d-\d\d$/.test(post.date || '') || isNaN(new Date(post.date))) throw new Error(`posts/${file} needs a date like 2026-12-26.`)
+  post.page = post.page === 'true'
+  if (!post.page && (!/^\d{4}-\d\d-\d\d$/.test(post.date || '') || isNaN(new Date(post.date)))) throw new Error(`posts/${file} needs a date like 2026-12-26.`)
   post.draft = post.draft === 'true'
   if (post.title) post.title = curl(post.title)
   return post
@@ -191,7 +194,7 @@ function build() {
   defs = 0
   const posts = fs.readdirSync('posts').filter(f => f.endsWith('.md')).map(readPost)
     .filter(p => dev || !p.draft)
-    .sort((a, b) => b.date.localeCompare(a.date) || (b.order || 0) - (a.order || 0) || a.slug.localeCompare(b.slug))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.order || 0) - (a.order || 0) || a.slug.localeCompare(b.slug))
 
   const files = {}
   const items = []
@@ -210,13 +213,16 @@ function build() {
 <main>
 <article>
 ${p.title ? `<h1 style="view-transition-name:${p.slug}-title">${esc(p.title)}</h1>` : ''}
-<div class="meta">${time(p)}${links ? `<ul>${links}</ul>` : ''}</div>
+<div class="meta">${p.page ? '' : time(p)}${links ? `<ul>${links}</ul>` : ''}</div>
 <div class="prose">
 ${html}</div>
 </article>
 </main>
 ${footer('../')}`,
     })
+
+    // Standing pages like /travel are reached by links, not listed as posts.
+    if (p.page) continue
 
     items.push(p.title
       ? `<li><h2 style="view-transition-name:${p.slug}-title"><a href="${p.slug}/"><span class="sweep">${esc(p.title)}</span></a></h2><p class="meta">${time(p)}</p></li>`
@@ -246,6 +252,12 @@ ${footer('')}`,
 ${footer('/')}`,
   })
   files['feed.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(SITE.name)}</title><link>${SITE.url}/</link><description>${esc(SITE.tagline)}</description>${feed.join('')}</channel></rss>\n`
+
+  for (const [name, html] of Object.entries(files)) {
+    for (const [, slug] of html.matchAll(/class="inside" href="(?:\.\.\/)?([^"]*)\/"/g)) {
+      if (!files[`${slug}/index.html`]) throw new Error(`${name} links to /${slug}, which doesn't exist.`)
+    }
+  }
 
   // Everything rendered without an error, so it's now safe to replace the old output.
   fs.rmSync('dist', { recursive: true, force: true })
