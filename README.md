@@ -49,10 +49,16 @@ Numbers are percentages, across then down, of the whole figure including any `ro
 
     ```photos
     images/a.webp | the caption | what the photo shows
-    images/b.webp | the caption | what the photo shows
+    images/b.webp | the caption | what the photo shows | 85,50
     ```
 
+The last part is optional: where in the photo the caption's line points.
+
 ### Other blocks
+
+    ```note
+    A quiet aside to the reader.
+    ```
 
     ```video
     images/clip.mp4 | the caption | what happens in it

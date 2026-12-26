@@ -125,12 +125,12 @@ function annotate(text) {
   return `<figure class="annotated" style="${pad}">${picture(src, alt)}${notes}</figure>\n`
 }
 
-// Pictures side by side, one per line: file | handwritten caption | description
+// Pictures side by side, one per line: file | handwritten caption | description | optional "across,down" the caption points to
 function photos(text) {
   const cells = text.split('\n').filter(l => l.trim()).map(line => {
-    const [src, words, alt] = line.split('|').map(s => s.trim())
+    const [src, words, alt, point] = line.split('|').map(s => s.trim())
     if (!alt) throw new Error(`Each photos line needs three parts, "file | caption | description": "${line}"`)
-    return `<div>${picture(src, alt)}<span class="hand">${esc(curl(words))}</span></div>`
+    return `<div${/^[\d.]+,[\d.]+$/.test(point || '') ? ` data-point="${point}"` : ''}>${picture(src, alt)}<span class="hand">${esc(curl(words))}</span></div>`
   })
   return `<figure class="photos">${cells.join('')}</figure>\n`
 }
@@ -141,7 +141,7 @@ function things(text) {
     const [src, name, note, url] = line.split('|').map(s => s.trim())
     if (!note) throw new Error(`Each things line needs "file | name | note": "${line}"`)
     const inner = `<span class="tile">${picture(src, '')}</span><b>${esc(curl(name))}</b><small>${esc(curl(note))}</small>`
-    return `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(name)}, official store">${inner}<i aria-hidden="true">Buy ↗</i></a>` : inner}</li>`
+    return `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(name)}, official store">${inner}<i aria-hidden="true"><span>Buy </span>↗</i></a>` : inner}</li>`
   })
   return `<ul class="things">${tiles.join('')}</ul>\n`
 }
@@ -163,10 +163,12 @@ function video(text) {
   if (!alt) throw new Error('A video block needs "file | caption | description".')
   const still = src.replace(/\.mp4$/, '.webp')
   const [, w, h] = /width="(\d+)" height="(\d+)"/.exec(picture(still, '')) || []
-  return `<figure class="clip"><video src="${esc(asset(src))}" poster="${esc(asset(still))}" width="${w}" height="${h}" aria-label="${esc(alt)}" muted loop playsinline controls preload="none"></video><span class="hand">${esc(curl(words))}</span></figure>\n`
+  return `<figure class="clip"><video src="${esc(asset(src))}" poster="${esc(asset(still))}" width="${w}" height="${h}" aria-label="${esc(alt)}" playsinline controls preload="none"></video><span class="hand">${esc(curl(words))}</span></figure>\n`
 }
 
-const blocks = { annotate, photos, things, trips, video }
+const note = text => `<aside class="aside">${md.parseInline(text)}</aside>\n`
+
+const blocks = { annotate, photos, things, trips, video, note }
 
 // ---------- Posts ----------
 
@@ -217,7 +219,7 @@ ${SITE.email.map(([label, address]) => `<div class="address"><p>${esc(label)}<sp
 <form method="dialog"><button class="close">Close</button></form>
 </dialog>`
 
-const render = (post, at) => { root = at; return md.parse(post.body) }
+const render = (post, at) => { root = at; return md.parse(post.body).replace('<p>{end}</p>', '<p class="end">{end}</p>') }
 const niceDate = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const time = p => `<time datetime="${p.date}">${niceDate(p.date)}</time>${p.draft ? ' · draft' : ''}`
 

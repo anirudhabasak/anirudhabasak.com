@@ -98,12 +98,25 @@ for (const link of document.querySelectorAll('[data-dialog]')) {
   })
 }
 
-// Clips play silently while on screen. The controls can add sound.
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const onScreen = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) isIntersecting ? target.play().catch(() => {}) : target.pause()
-  }, { threshold: .4 })
-  document.querySelectorAll('.clip video').forEach(v => onScreen.observe(v))
+// Photos side by side: draw a line from the caption up to what it names.
+{
+  const draw = cell => {
+    const w = cell.clientWidth, h = cell.clientHeight, img = cell.querySelector('img'), words = cell.querySelector('.hand')
+    if (!w || !img.clientHeight) return
+    const [tx, ty] = cell.dataset.point.split(',').map((v, i) => v / 100 * (i ? img.clientHeight : w))
+    const x = w / 2 + 34, y = words.offsetTop + 6, mx = tx + 4, my = y - (y - ty) * .25, a = Math.atan2(ty - my, tx - mx)
+    const head = s => `${tx - 10 * Math.cos(a + s)} ${ty - 10 * Math.sin(a + s)}`
+    let svg = cell.querySelector('svg')
+    if (!svg) {
+      svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      svg.setAttribute('aria-hidden', 'true')
+      svg.append(document.createElementNS('http://www.w3.org/2000/svg', 'path'))
+      cell.append(svg)
+    }
+    svg.firstChild.setAttribute('d', `M${x} ${y}Q${mx} ${my} ${tx} ${ty}M${head(.5)}L${tx} ${ty}L${head(-.5)}`)
+  }
+  const watch = new ResizeObserver(entries => entries.forEach(e => draw(e.target)))
+  document.querySelectorAll('.photos [data-point]').forEach(c => watch.observe(c))
 }
 
 // The watch keeps Indian time and beats six times a second, like the real one.
