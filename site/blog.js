@@ -87,7 +87,7 @@ for (const button of document.querySelectorAll('.theme')) {
   })
 }
 
-// Email: ask which kind before showing the address. Without this script the link is a plain mailto.
+// Email: ask work or personal first. Without this script the link is a plain mailto.
 for (const link of document.querySelectorAll('[data-dialog]')) {
   const dialog = document.getElementById(link.dataset.dialog)
   link.addEventListener('click', e => { e.preventDefault(); dialog.showModal() })
@@ -96,23 +96,11 @@ for (const link of document.querySelectorAll('[data-dialog]')) {
     const outside = e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom
     if (e.target === dialog && outside) dialog.close()
   })
-  for (const button of dialog.querySelectorAll('[data-copy]')) {
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy)
-        button.textContent = 'Copied'
-      } catch {
-        getSelection().selectAllChildren(button.parentElement.querySelector('a'))
-        button.textContent = 'Selected'
-      }
-      setTimeout(() => { button.textContent = 'Copy' }, 1500)
-    })
-  }
 }
 
 // The watch keeps Indian time and beats six times a second, like the real one.
 for (const watch of document.querySelectorAll('.watch')) {
-  const part = name => watch.querySelector(`.${name}`)
+  const part = name => watch.querySelector(`.${name} img`)
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const tick = () => {
     const ist = new Date(Date.now() + 5.5 * 36e5)
@@ -121,7 +109,7 @@ for (const watch of document.querySelectorAll('.watch')) {
     part('second').style.transform = `rotate(${s * 6}deg)`
     part('minute').style.transform = `rotate(${m * 6}deg)`
     part('hour').style.transform = `rotate(${(ist.getUTCHours() % 12 + m / 60) * 30}deg)`
-    part('date').textContent = ist.getUTCDate()
+    watch.querySelector('.date').textContent = ist.getUTCDate()
   }
   let timer
   tick()
@@ -129,5 +117,5 @@ for (const watch of document.querySelectorAll('.watch')) {
     clearInterval(timer)
     if (e.isIntersecting) { tick(); timer = setInterval(tick, still ? 1000 : 1000 / 6) }
   }).observe(watch)
-  watch.addEventListener('click', () => watch.classList.toggle('near'))
+  document.addEventListener('click', e => watch.classList.toggle('near', watch.contains(e.target) && !watch.classList.contains('near')))
 }

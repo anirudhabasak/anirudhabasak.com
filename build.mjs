@@ -14,9 +14,9 @@ const SITE = {
   name: 'Anirudha Basak',
   url: 'https://anirudhabasak.com',
   tagline: 'Thinking out loud.',
-  bio: "I'm building [Fuzz](https://askfuzz.ai), financial AI for India. Before that, I was a [[platform PM]] at [Dhan](https://dhan.co) from March 2021 to August 2025. I also used to write [Bank On Basak](https://www.bankonbasak.com).",
+  bio: "I'm building [Fuzz](https://askfuzz.ai) (08/25 – now), financial AI for India. Before that, I was a [[platform PM]] at [Dhan](https://dhan.co) (04/21 – 08/25). I also used to write [Bank On Basak](https://www.bankonbasak.com).",
   socials: [['X', 'https://x.com/bankonbasak'], ['LinkedIn', 'https://www.linkedin.com/in/anirudhabasak/']],
-  email: [['Work', 'anirudhabasak@askfuzz.ai'], ['Personal', 'anirudhabasak@bankonbasak.com']],
+  email: [['Work', 'anirudha@askfuzz.ai'], ['Personal', 'anirudha@bankonbasak.com']],
 }
 const dev = process.argv.includes('--dev')
 
@@ -132,26 +132,29 @@ function readPost(file) {
 
 const themeButton = `<button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>`
 
-const emailDialog = () => `<dialog id="email" aria-labelledby="email-title">
+const icons = {
+  X: '<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>',
+  LinkedIn: '<path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>',
+  Email: '<path fill-rule="evenodd" d="M3 3.5h18A2.5 2.5 0 0 1 23.5 6v12a2.5 2.5 0 0 1-2.5 2.5H3A2.5 2.5 0 0 1 .5 18V6A2.5 2.5 0 0 1 3 3.5zm-.5 4.3V18a.5.5 0 0 0 .5.5h18a.5.5 0 0 0 .5-.5V7.8l-8.2 6.3a2.1 2.1 0 0 1-2.600 0zm1.1-2.3 8.1 6.9a.5.5 0 0 0 .6 0l8.1-6.9z"/>',
+}
+const icon = (label, attrs) => `<li><a ${attrs} aria-label="${esc(label)}" title="${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[label]}</svg></a></li>`
+
+// The watch is a private joke, so it carries no label. Its hands are set in site/blog.js.
+const footer = at => `<footer>
+<ul class="socials">
+${SITE.socials.map(([label, url]) => icon(label, `href="${esc(url)}" rel="me"`)).join('\n')}
+${icon('Email', `href="mailto:${esc(SITE.email[1][1])}" data-dialog="email"`)}
+</ul>
+<div class="watch" aria-hidden="true"><div class="face">
+<img src="${at}watch/base.webp" alt=""><span class="date"></span>
+${['hour', 'minute', 'second'].map(h => `<div class="${h}"><img src="${at}watch/${h}.webp" alt=""></div>`).join('')}
+</div></div>
+</footer>
+<dialog id="email" aria-labelledby="email-title">
 <h2 id="email-title">Work or personal?</h2>
-${SITE.email.map(([label, address]) => `<div class="address"><p>${esc(label)}<a href="mailto:${esc(address)}">${esc(address)}</a></p><button type="button" data-copy="${esc(address)}">Copy</button></div>`).join('\n')}
+${SITE.email.map(([label, address]) => `<div class="address"><p>${esc(label)}<span>${esc(address)}</span></p><p class="open"><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=${encodeURIComponent(address)}" target="_blank" rel="noopener">Open Gmail</a><a href="mailto:${esc(address)}">Mail app</a></p></div>`).join('\n')}
 <form method="dialog"><button class="close">Close</button></form>
 </dialog>`
-
-// A small secret in the footer. The hands are set in site/blog.js.
-const watch = (() => {
-  const marks = [...Array(12).keys()].filter(h => h !== 3).map(h => h
-    ? `<rect x="48.9" y="27.5" width="2.2" height="9" rx=".5" transform="rotate(${h * 30} 50 60)"/>`
-    : `<path d="M46.3 27.5h2.6v9h-2.6zM51.1 27.5h2.6v9h-2.6z"/>`).join('')
-  return `<span class="watch" aria-hidden="true"><svg viewBox="0 0 100 120">
-<defs><linearGradient id="w-steel" x2="1"><stop stop-color="#8d9196"/><stop offset=".3" stop-color="#eceef0"/><stop offset=".6" stop-color="#b4b8bd"/><stop offset="1" stop-color="#7d8186"/></linearGradient><radialGradient id="w-dial" cx=".38" cy=".3" r=".9"><stop stop-color="#fff"/><stop offset=".55" stop-color="#e9ebec"/><stop offset="1" stop-color="#c3c7ca"/></radialGradient></defs>
-<path d="M31 0h38l3 24H28zM28 96h44l-3 24H31z" fill="url(#w-steel)"/><path d="M42 0v24M58 0v24M42 96v24M58 96v24M29.5 11h41M29.5 109h41" stroke="#6f7378" stroke-width=".8" fill="none"/>
-<path d="M22 32 25 14h9v14zM78 32l-3-18h-9v14zM22 88l3 18h9V92zM78 88l-3 18h-9V92z" fill="url(#w-steel)"/><rect x="91" y="55.5" width="7" height="9" rx="1.5" fill="url(#w-steel)"/>
-<circle cx="50" cy="60" r="42.5" fill="url(#w-steel)"/><circle cx="50" cy="60" r="36.5" fill="url(#w-dial)" stroke="#7f8388" stroke-width=".7"/>
-<g fill="#54585d">${marks}</g><rect x="71.5" y="55.8" width="10.5" height="8.4" fill="#fff" stroke="#8b8f94" stroke-width=".7"/><text x="76.7" y="62.5" text-anchor="middle" font-size="6.8" fill="#222" class="date"></text>
-<path class="hour" d="M50 38l2.3 5L51.3 64h-2.6L47.7 43z" fill="#3b3e42"/><path class="minute" d="M50 28l1.8 5L51 66h-2l-.8-33z" fill="#3b3e42"/><path class="second" d="M50 27v43" stroke="#6b6f74" stroke-width=".8"/><circle cx="50" cy="60" r="2" fill="#3b3e42"/>
-</svg></span>`
-})()
 
 const render = (post, at) => { root = at; return md.parse(post.body) }
 const niceDate = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
@@ -212,7 +215,7 @@ ${p.title ? `<h1 style="view-transition-name:${p.slug}-title">${esc(p.title)}</h
 ${html}</div>
 </article>
 </main>
-<footer><a href="../">All posts</a><a href="../feed.xml">RSS</a>${watch}</footer>`,
+${footer('../')}`,
     })
 
     items.push(p.title
@@ -232,19 +235,15 @@ ${html}</div>
 <h1>${esc(SITE.name)}</h1>
 <p class="tagline">${esc(SITE.tagline)}</p>
 <div class="intro">${md.parse(SITE.bio)}</div>
-<ul class="socials">
-${SITE.socials.map(([label, url]) => `<li><a href="${esc(url)}" rel="me">${esc(label)}</a></li>`).join('\n')}
-<li><a href="mailto:${esc(SITE.email[1][1])}" data-dialog="email">Email</a></li>
-</ul>
 </header>
 ${items.length ? `<ul class="posts">\n${items.join('\n')}\n</ul>` : ''}
 </main>
-<footer><a href="feed.xml">RSS</a>${watch}</footer>
-${emailDialog()}`,
+${footer('')}`,
   })
   files['404.html'] = page({
     title: `Not found · ${SITE.name}`, description: 'Page not found.', at: '/', url: '/404.html',
-    body: `<header class="top"><a href="/">${esc(SITE.name)}</a>${themeButton}</header><main class="home"><header><h1>Nothing here</h1><div class="intro"><p>That page doesn’t exist, or it moved. <a href="/">See all posts</a>.</p></div></header></main>`,
+    body: `<header class="top"><a href="/">${esc(SITE.name)}</a>${themeButton}</header><main class="home"><header><h1>Nothing here</h1><div class="intro"><p>That page doesn’t exist, or it moved. <a href="/">See all posts</a>.</p></div></header></main>
+${footer('/')}`,
   })
   files['feed.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(SITE.name)}</title><link>${SITE.url}/</link><description>${esc(SITE.tagline)}</description>${feed.join('')}</channel></rss>\n`
 
