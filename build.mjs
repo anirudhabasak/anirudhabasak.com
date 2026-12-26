@@ -14,13 +14,8 @@ const SITE = {
   name: 'Anirudha Basak',
   url: 'https://anirudhabasak.com',
   tagline: 'Thinking out loud.',
-  // Each line: what, then when (or any short note)
-  bio: [
-    ['Building [Fuzz](https://askfuzz.ai), financial AI for India', 'Aug 2025 – now'],
-    ['Was a [[platform PM]] at [Dhan](https://dhan.co)', 'Apr 2021 – Aug 2025'],
-    ['Used to write [Bank On Basak](https://www.bankonbasak.com)', '4,000+ subscribers'],
-  ],
-  pages: [['Travel', 'travel'], ['What I use', 'uses']],
+  now: 'Currently building [fuzz](https://askfuzz.ai).',
+  pages: [['About', 'about'], ['Travel', 'travel'], ['What I use', 'uses']],
   socials: [['X', 'https://x.com/bankonbasak'], ['LinkedIn', 'https://www.linkedin.com/in/anirudhabasak/']],
   email: [['Work', 'anirudha@askfuzz.ai'], ['Personal', 'anirudha@bankonbasak.com']],
 }
@@ -274,7 +269,7 @@ function build() {
       title: `${p.title || short} · ${SITE.name}`, description: p.summary, at: '../', url: `/${p.slug}/`, type: 'article',
       body: `<header class="top"><a href="../">${esc(SITE.name)}</a>${nav('../')}${themeButton}</header>
 <main>
-<article>
+<article${p.slug === 'about' ? ' class="about"' : ''}>
 ${p.title ? `<h1 style="view-transition-name:${p.slug}-title">${esc(p.title)}</h1>` : ''}
 <div class="meta">${p.page ? '' : time(p)}${links ? `<ul>${links}</ul>` : ''}</div>
 <div class="prose">
@@ -303,9 +298,7 @@ ${footer('../')}`,
 <header>
 <h1>${esc(SITE.name)}</h1>
 <p class="tagline">${esc(SITE.tagline)}</p>
-<ul class="bio">
-${SITE.bio.map(([what, when]) => `<li><span>${md.parseInline(what)}</span><small>${esc(when)}</small></li>`).join('\n')}
-</ul>
+<p class="now">${md.parseInline(SITE.now)}</p>
 </header>
 ${items.length ? `<ul class="posts">\n${items.join('\n')}\n</ul>` : ''}
 </main>

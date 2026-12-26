@@ -81,4 +81,4 @@ A clip needs a still with the same name ending in `.webp`. The links at the top 
 
 ## Changing things
 
-Name, bio, socials and emails: `SITE` at the top of `build.mjs`. Colours and type: the top of `site/blog.css`.
+About page: `posts/about.md`. Name, home page line, socials and emails: `SITE` at the top of `build.mjs`. Colours and type: the top of `site/blog.css`.

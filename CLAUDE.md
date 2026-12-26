@@ -9,3 +9,4 @@
 - Keep it small: no framework, no tracking, no email sign-up unless asked.
 - Show a preview and get a yes before pushing: every push to `main` goes live.
 - The watch in the footer is a private joke. Don't explain it on the site.
+- The product is written "fuzz", all lowercase, always, even at the start of a sentence.
