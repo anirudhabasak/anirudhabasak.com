@@ -13,9 +13,8 @@
   --line: light-dark(#c9c6be, #55524c);
   --mark: light-dark(#ffe7ad, #40311a);
   --mark-ink: light-dark(#3d2a00, #ffe6a8);
-  --glow: light-dark(#ffe9d6, #3a2415);
-  --glow-ink: light-dark(#a34700, #ffb27a);
-  --halo: light-dark(rgb(255 150 60 / .38), rgb(255 140 50 / .34));
+  --inside: light-dark(#e1effd, #1b3048);
+  --inside-ink: light-dark(#10558f, #9fd0ff);
   --pen: light-dark(#4f6f73, #9dbdc0);
   --card: light-dark(#1f1e1c, #2c2a28);
   --sans: 'Open Sauce Two', system-ui, sans-serif;
@@ -152,8 +151,7 @@ dialog form { text-align: right; margin: 12px 0 -10px }
 .date { position: absolute; left: 70.2%; top: 50%; translate: -50% -50%; font: 500 3.75cqw/1 var(--sans); letter-spacing: -.02em; color: #161617 }
 
 /* Links to other pages of this site */
-.inside { color: var(--glow-ink); text-decoration: none; padding: .08em .32em; border-radius: 5px; background: var(--glow); box-shadow: 0 0 9px var(--halo); -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: box-shadow .2s }
-.inside:hover { box-shadow: 0 0 16px 2px var(--halo) }
+.inside { color: var(--inside-ink); text-decoration: none; padding: .08em .32em; border-radius: 5px; background: var(--inside); -webkit-box-decoration-break: clone; box-decoration-break: clone }
 del { color: var(--quiet) }
 .prose li::marker { color: var(--quiet) }
 
