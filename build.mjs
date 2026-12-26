@@ -141,7 +141,7 @@ function things(text) {
     const [src, name, note, url] = line.split('|').map(s => s.trim())
     if (!note) throw new Error(`Each things line needs "file | name | note": "${line}"`)
     const inner = `<span class="tile">${picture(src, '')}</span><b>${esc(curl(name))}</b><small>${esc(curl(note))}</small>`
-    return `<li>${url ? `<a href="${esc(url)}">${inner}</a>` : inner}</li>`
+    return `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(name)}, official store">${inner}<i aria-hidden="true">Buy ↗</i></a>` : inner}</li>`
   })
   return `<ul class="things">${tiles.join('')}</ul>\n`
 }
