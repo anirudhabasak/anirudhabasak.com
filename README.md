@@ -4,11 +4,11 @@ A folder of Markdown files that turns into a blog. One dependency (`marked`), no
 
 ## Writing
 
-Every post is one file in `posts/`. The file name is the URL: `posts/borrowed.md` becomes `anirudhabasak.com/borrowed`.
+Every post is one file in `posts/`. The file name is the URL: `posts/2026.md` becomes `anirudhabasak.com/2026`.
 
 ```
 ---
-title: Three sites I borrowed from
+title: Reflecting on 2026
 date: 2026-12-26
 ---
 
@@ -55,4 +55,4 @@ Numbers are percentages, across then down, of the whole figure including any `ro
 
 ## Changing things
 
-Name and intro: `SITE` at the top of `build.mjs`. Colours and type: the top of `site/blog.css`.
+Name, bio, socials and emails: `SITE` at the top of `build.mjs`. Colours and type: the top of `site/blog.css`.

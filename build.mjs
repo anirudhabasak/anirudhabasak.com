@@ -13,8 +13,10 @@ process.chdir(path.dirname(fileURLToPath(import.meta.url)))
 const SITE = {
   name: 'Anirudha Basak',
   url: 'https://anirudhabasak.com',
-  intro: 'Raw thoughts, noted down as they come. I used to write [Bank On Basak](https://www.bankonbasak.com).',
-  description: 'Raw thoughts, noted down as they come.',
+  tagline: 'Thinking out loud.',
+  bio: "I'm building [Fuzz](https://askfuzz.ai), financial AI for India. Before that, I was a [[platform PM]] at [Dhan](https://dhan.co) from March 2021 to August 2025. I also used to write [Bank On Basak](https://www.bankonbasak.com).",
+  socials: [['X', 'https://x.com/bankonbasak'], ['LinkedIn', 'https://www.linkedin.com/in/anirudhabasak/']],
+  email: [['Work', 'anirudhabasak@askfuzz.ai'], ['Personal', 'anirudhabasak@bankonbasak.com']],
 }
 const dev = process.argv.includes('--dev')
 
@@ -128,6 +130,29 @@ function readPost(file) {
   return post
 }
 
+const themeButton = `<button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>`
+
+const emailDialog = () => `<dialog id="email" aria-labelledby="email-title">
+<h2 id="email-title">Work or personal?</h2>
+${SITE.email.map(([label, address]) => `<div class="address"><p>${esc(label)}<a href="mailto:${esc(address)}">${esc(address)}</a></p><button type="button" data-copy="${esc(address)}">Copy</button></div>`).join('\n')}
+<form method="dialog"><button class="close">Close</button></form>
+</dialog>`
+
+// A small secret in the footer. The hands are set in site/blog.js.
+const watch = (() => {
+  const marks = [...Array(12).keys()].filter(h => h !== 3).map(h => h
+    ? `<rect x="48.9" y="27.5" width="2.2" height="9" rx=".5" transform="rotate(${h * 30} 50 60)"/>`
+    : `<path d="M46.3 27.5h2.6v9h-2.6zM51.1 27.5h2.6v9h-2.6z"/>`).join('')
+  return `<span class="watch" aria-hidden="true"><svg viewBox="0 0 100 120">
+<defs><linearGradient id="w-steel" x2="1"><stop stop-color="#8d9196"/><stop offset=".3" stop-color="#eceef0"/><stop offset=".6" stop-color="#b4b8bd"/><stop offset="1" stop-color="#7d8186"/></linearGradient><radialGradient id="w-dial" cx=".38" cy=".3" r=".9"><stop stop-color="#fff"/><stop offset=".55" stop-color="#e9ebec"/><stop offset="1" stop-color="#c3c7ca"/></radialGradient></defs>
+<path d="M31 0h38l3 24H28zM28 96h44l-3 24H31z" fill="url(#w-steel)"/><path d="M42 0v24M58 0v24M42 96v24M58 96v24M29.5 11h41M29.5 109h41" stroke="#6f7378" stroke-width=".8" fill="none"/>
+<path d="M22 32 25 14h9v14zM78 32l-3-18h-9v14zM22 88l3 18h9V92zM78 88l-3 18h-9V92z" fill="url(#w-steel)"/><rect x="91" y="55.5" width="7" height="9" rx="1.5" fill="url(#w-steel)"/>
+<circle cx="50" cy="60" r="42.5" fill="url(#w-steel)"/><circle cx="50" cy="60" r="36.5" fill="url(#w-dial)" stroke="#7f8388" stroke-width=".7"/>
+<g fill="#54585d">${marks}</g><rect x="71.5" y="55.8" width="10.5" height="8.4" fill="#fff" stroke="#8b8f94" stroke-width=".7"/><text x="76.7" y="62.5" text-anchor="middle" font-size="6.8" fill="#222" class="date"></text>
+<path class="hour" d="M50 38l2.3 5L51.3 64h-2.6L47.7 43z" fill="#3b3e42"/><path class="minute" d="M50 28l1.8 5L51 66h-2l-.8-33z" fill="#3b3e42"/><path class="second" d="M50 27v43" stroke="#6b6f74" stroke-width=".8"/><circle cx="50" cy="60" r="2" fill="#3b3e42"/>
+</svg></span>`
+})()
+
 const render = (post, at) => { root = at; return md.parse(post.body) }
 const niceDate = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const time = p => `<time datetime="${p.date}">${niceDate(p.date)}</time>${p.draft ? ' · draft' : ''}`
@@ -147,6 +172,7 @@ function page({ title, description, at, url, body, type = 'website' }) {
 <link rel="canonical" href="${SITE.url}${url}">
 <link rel="icon" href="${at}favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="${esc(SITE.name)}" href="${at}feed.xml">
+<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="stylesheet" href="${at}blog.css">
 <script src="${at}blog.js" defer></script>
 </head>
@@ -177,7 +203,7 @@ function build() {
 
     files[`${p.slug}/index.html`] = page({
       title: `${p.title || short} · ${SITE.name}`, description: p.summary, at: '../', url: `/${p.slug}/`, type: 'article',
-      body: `<header class="top"><a href="../">${esc(SITE.name)}</a></header>
+      body: `<header class="top"><a href="../">${esc(SITE.name)}</a>${themeButton}</header>
 <main>
 <article>
 ${p.title ? `<h1 style="view-transition-name:${p.slug}-title">${esc(p.title)}</h1>` : ''}
@@ -186,7 +212,7 @@ ${p.title ? `<h1 style="view-transition-name:${p.slug}-title">${esc(p.title)}</h
 ${html}</div>
 </article>
 </main>
-<footer><a href="../">All posts</a><a href="../feed.xml">RSS</a></footer>`,
+<footer><a href="../">All posts</a><a href="../feed.xml">RSS</a>${watch}</footer>`,
     })
 
     items.push(p.title
@@ -199,25 +225,33 @@ ${html}</div>
   }
 
   files['index.html'] = page({
-    title: SITE.name, description: SITE.description, at: '', url: '/',
-    body: `<main class="home">
-<header><h1>${esc(SITE.name)}</h1><div class="intro">${md.parse(SITE.intro)}</div></header>
-<ul class="posts">
-${items.join('\n')}
+    title: SITE.name, description: SITE.tagline, at: '', url: '/',
+    body: `<header class="top">${themeButton}</header>
+<main class="home">
+<header>
+<h1>${esc(SITE.name)}</h1>
+<p class="tagline">${esc(SITE.tagline)}</p>
+<div class="intro">${md.parse(SITE.bio)}</div>
+<ul class="socials">
+${SITE.socials.map(([label, url]) => `<li><a href="${esc(url)}" rel="me">${esc(label)}</a></li>`).join('\n')}
+<li><a href="mailto:${esc(SITE.email[1][1])}" data-dialog="email">Email</a></li>
 </ul>
+</header>
+${items.length ? `<ul class="posts">\n${items.join('\n')}\n</ul>` : ''}
 </main>
-<footer><a href="feed.xml">RSS</a></footer>`,
+<footer><a href="feed.xml">RSS</a>${watch}</footer>
+${emailDialog()}`,
   })
   files['404.html'] = page({
     title: `Not found · ${SITE.name}`, description: 'Page not found.', at: '/', url: '/404.html',
-    body: `<main class="home"><header><h1>Nothing here</h1><div class="intro"><p>That page doesn’t exist, or it moved. <a href="/">See all posts</a>.</p></div></header></main>`,
+    body: `<header class="top"><a href="/">${esc(SITE.name)}</a>${themeButton}</header><main class="home"><header><h1>Nothing here</h1><div class="intro"><p>That page doesn’t exist, or it moved. <a href="/">See all posts</a>.</p></div></header></main>`,
   })
-  files['feed.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(SITE.name)}</title><link>${SITE.url}/</link><description>${esc(SITE.description)}</description>${feed.join('')}</channel></rss>\n`
+  files['feed.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(SITE.name)}</title><link>${SITE.url}/</link><description>${esc(SITE.tagline)}</description>${feed.join('')}</channel></rss>\n`
 
   // Everything rendered without an error, so it's now safe to replace the old output.
   fs.rmSync('dist', { recursive: true, force: true })
   fs.cpSync('site', 'dist', { recursive: true })
-  fs.cpSync('posts/images', 'dist/images', { recursive: true })
+  if (fs.existsSync('posts/images')) fs.cpSync('posts/images', 'dist/images', { recursive: true })
   for (const [name, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(`dist/${name}`), { recursive: true })
     fs.writeFileSync(`dist/${name}`, content)

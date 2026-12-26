@@ -2,8 +2,10 @@
 
 ## For Claude
 
-- Posts are the owner's own voice. Fix typos when asked; don't rewrite, pad or invent opinions, facts or numbers.
-- When handed a raw note, save it as a post nearly word for word. No title unless one is given or asked for.
+- Posts are the owner's own voice, never AI writing. When handed a ramble, fix grammar and trim repeats only. Keep their words, order and tone. Don't smooth, pad, or invent opinions, facts or numbers.
+- No title unless one is given or asked for.
 - Run `npm run build` before committing. It stops on a bad date, a missing meaning or an unreadable annotate line.
 - After placing notes on a picture, look at it at phone and desktop width.
 - Keep it small: no framework, no tracking, no email sign-up unless asked.
+- Show a preview and get a yes before pushing: every push to `main` goes live.
+- The watch in the footer is a private joke. Don't explain it on the site.
