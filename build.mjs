@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import http from 'node:http'
+import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { Marked } from 'marked'
 
@@ -223,7 +224,8 @@ const render = (post, at) => { root = at; return md.parse(post.body).replace('<p
 const niceDate = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const time = p => `<time datetime="${p.date}">${niceDate(p.date)}</time>${p.draft ? ' · draft' : ''}`
 
-function page({ title, description, at, url, body, type = 'website' }) {
+function page({ title, description, at, url, body, type = 'website', image = 'share/home.png' }) {
+  if (!fs.existsSync(`site/${image}`)) throw new Error(`There's no share picture at site/${image}.`)
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -235,8 +237,15 @@ function page({ title, description, at, url, body, type = 'website' }) {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="${type}">
 <meta property="og:url" content="${SITE.url}${url}">
+<meta property="og:site_name" content="${esc(SITE.name)}">
+<meta property="og:image" content="${SITE.url}/${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${SITE.url}${url}">
 <link rel="icon" href="${at}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${at}favicon.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="${at}apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="${esc(SITE.name)}" href="${at}feed.xml">
 <script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.mode=t}catch{}</script>
 <link rel="stylesheet" href="${at}blog.css">
@@ -268,7 +277,7 @@ function build() {
     const links = p.links.map(([k, u]) => `<li>${esc(k)}: <a href="${esc(fullUrl(u))}">${esc(bareUrl(u))}</a></li>`).join('')
 
     files[`${p.slug}/index.html`] = page({
-      title: `${p.title || short} · ${SITE.name}`, description: p.summary, at: '../', url: `/${p.slug}/`, type: 'article',
+      title: `${p.title || short} · ${SITE.name}`, description: p.summary, at: '../', url: `/${p.slug}/`, type: 'article', image: p.share || undefined,
       body: `<header class="top"><a href="../">${esc(SITE.name)}</a>${nav('../')}${themeButton}</header>
 <main>
 <article${p.slug === 'about' ? ' class="about"' : ''}>
@@ -318,6 +327,16 @@ ${footer('/')}`,
       if (!files[`${slug}/index.html`]) throw new Error(`${name} links to /${slug}, which doesn't exist.`)
     }
   }
+
+  // Stamp every local file with its contents, so a browser never mixes an old design with a new page.
+  const stamps = {}
+  const stamp = file => (stamps[file] ??= [`site/${file}`, `posts/${file}`].filter(f => fs.existsSync(f)).map(f => '?v=' + createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8))[0] ?? '')
+  for (const name of Object.keys(files).filter(f => f.endsWith('.html'))) {
+    files[name] = files[name].replace(/((?:src|href|poster)=")((?:\.\.\/|\/)?)([\w/-]+\.(?:css|js|svg|png|webp|mp4))"/g, (all, attr, up, file) => `${attr}${up}${file}${stamp(file)}"`)
+  }
+
+  files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...posts.map(p => `${p.slug}/`)].map(u => `<url><loc>${SITE.url}/${u}</loc></url>`).join('')}</urlset>\n`
+  files['robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`
 
   // Everything rendered without an error, so it's now safe to replace the old output.
   fs.rmSync('dist', { recursive: true, force: true })
