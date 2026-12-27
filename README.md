@@ -86,6 +86,10 @@ A clip needs a still with the same name ending in `.webp`. The links at the top 
 
 `.github/workflows/publish.yml` publishes every push to `main` through GitHub Pages. Turn it on once under Settings → Pages → Source: GitHub Actions, then set the custom domain there.
 
+## Visitors
+
+Cloudflare Web Analytics, without cookies: dash.cloudflare.com → Web Analytics. `SITE.analytics` in `build.mjs` holds its public token. Local previews aren't counted.
+
 ## Changing things
 
 About page: `posts/about.md`. Name, home page line, socials and emails: `SITE` at the top of `build.mjs`. Colours and type: the top of `site/blog.css`.

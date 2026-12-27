@@ -18,6 +18,7 @@ const SITE = {
   now: 'Currently building [fuzz](https://askfuzz.ai).',
   pages: [['About', 'about'], ['Travel', 'travel'], ['What I use', 'uses']],
   socials: [['X', 'https://x.com/bankonbasak'], ['LinkedIn', 'https://www.linkedin.com/in/anirudhabasak/']],
+  analytics: 'dca95e84052a484f88536c7b9988d776', // Cloudflare Web Analytics: no cookies. The token is public by design.
   email: [['Work', 'anirudha@askfuzz.ai'], ['Personal', 'anirudha@bankonbasak.com']],
 }
 const dev = process.argv.includes('--dev')
@@ -250,7 +251,7 @@ function page({ title, description, at, url, body, type = 'website', image = 'sh
 <script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.mode=t}catch{}</script>
 <link rel="stylesheet" href="${at}blog.css">
 <script src="${at}blog.js" defer></script>
-</head>
+${dev ? '' : `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${SITE.analytics}"}'></script>\n`}</head>
 <body>
 ${body}
 </body>

@@ -6,7 +6,7 @@
 - No title unless one is given or asked for.
 - Run `npm run build` before committing. It stops on a bad date, a missing meaning or an unreadable annotate line.
 - After placing notes on a picture, look at it at phone and desktop width.
-- Keep it small: no framework, no tracking, no email sign-up unless asked.
+- Keep it small: no framework, no tracking beyond Cloudflare Web Analytics, no email sign-up unless asked.
 - Show a preview and get a yes before pushing: every push to `main` goes live.
 - The watch in the footer is a private joke. Don't explain it on the site.
 - The product is written "fuzz", all lowercase, always, even at the start of a sentence.
