@@ -225,7 +225,7 @@ const render = (post, at) => { root = at; return md.parse(post.body).replace('<p
 const niceDate = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const time = p => `<time datetime="${p.date}">${niceDate(p.date)}</time>${p.draft ? ' · draft' : ''}`
 
-function page({ title, description, at, url, body, type = 'website', image = 'share/home.png' }) {
+function page({ title, description, at, url, body, type = 'website', image = 'share/home.png', date }) {
   if (!fs.existsSync(`site/${image}`)) throw new Error(`There's no share picture at site/${image}.`)
   return `<!DOCTYPE html>
 <html lang="en">
@@ -234,6 +234,7 @@ function page({ title, description, at, url, body, type = 'website', image = 'sh
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+<meta name="author" content="${esc(SITE.name)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="${type}">
@@ -242,7 +243,7 @@ function page({ title, description, at, url, body, type = 'website', image = 'sh
 <meta property="og:image" content="${SITE.url}/${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary_large_image">${date ? `\n<meta property="article:published_time" content="${date}">\n<meta property="article:author" content="${esc(SITE.name)}">` : ''}
 <link rel="canonical" href="${SITE.url}${url}">
 <link rel="icon" href="${at}favicon.svg" type="image/svg+xml">
 <link rel="icon" href="${at}favicon.png" type="image/png" sizes="48x48">
@@ -278,7 +279,7 @@ function build() {
     const links = p.links.map(([k, u]) => `<li>${esc(k)}: <a href="${esc(fullUrl(u))}">${esc(bareUrl(u))}</a></li>`).join('')
 
     files[`${p.slug}/index.html`] = page({
-      title: `${p.title || short} · ${SITE.name}`, description: p.summary, at: '../', url: `/${p.slug}/`, type: 'article', image: p.share || undefined,
+      title: `${p.title || short} · ${SITE.name}`, description: p.summary, at: '../', url: `/${p.slug}/`, type: 'article', image: p.share || undefined, date: p.date,
       body: `<header class="top"><a href="../">${esc(SITE.name)}</a>${nav('../')}${themeButton}</header>
 <main>
 <article${p.slug === 'about' ? ' class="about"' : ''}>
